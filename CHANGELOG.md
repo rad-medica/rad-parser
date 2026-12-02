@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Fixed
+
+- RLE: one implementation, the WASM module, for any samples × bytes layout
+  (PS3.5 G.2: segments most significant byte first, padded to even length).
+  The two JS fallbacks, which took over for 16-bit encoding and when the
+  segment count differed from Samples per Pixel, are gone; decoding without
+  Rows / Columns now fails instead of assuming 512 × 512.
+- `rad-parser image` decodes compressed Pixel Data first (it failed on any
+  compressed input).
+
 ### Removed
 
 - `decompressPixelData`, `decompressJPEG`, `supportsImageDecoder`: a second JS

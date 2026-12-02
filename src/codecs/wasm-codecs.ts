@@ -122,20 +122,22 @@ export class WasmCodecs {
     data: Uint8Array,
     width: number,
     height: number,
-    components: number
+    samples: number,
+    bytes: number
   ): Promise<Uint8Array> {
     const exports = await this.getCodecExports('rle');
-    return exports.decode_rle(data, width, height, components);
+    return exports.decode_rle(data, width, height, samples, bytes);
   }
 
   public async encodeRle(
     pixels: Uint8Array,
     width: number,
     height: number,
-    components: number
+    samples: number,
+    bytes: number
   ): Promise<Uint8Array> {
     const exports = await this.getCodecExports('rle');
-    return exports.encode_rle(pixels, width, height, components);
+    return exports.encode_rle(pixels, width, height, samples, bytes);
   }
 
   // ==================== HTJ2K (jpegexp-rs) ====================

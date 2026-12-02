@@ -119,7 +119,11 @@ export async function run(args = process.argv.slice(2)): Promise<void> {
       const frame = Number(option(args, 'frame') ?? 0);
       fs.writeFileSync(
         output,
-        await dicomToImage(read(input), { frame, format, autoWindow: true })
+        await dicomToImage(await parseAndDecode(new Uint8Array(fs.readFileSync(input))), {
+          frame,
+          format,
+          autoWindow: true,
+        })
       );
       console.log(`Written ${output}`);
       return;
