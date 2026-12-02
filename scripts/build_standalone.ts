@@ -20,7 +20,6 @@ async function buildCore() {
     outfile: join(STANDALONE_DIR, 'rad-parser-core.min.js'),
     define: {
       'process.env.NODE_ENV': '"production"',
-      __RAD_STANDALONE__: 'true',
     },
     banner: {
       js: `// rad-parser core (standalone) - MIT License`,
@@ -39,7 +38,6 @@ async function buildCodecs() {
     outfile: join(STANDALONE_DIR, 'rad-parser-codecs.min.js'),
     define: {
       'process.env.NODE_ENV': '"production"',
-      __RAD_STANDALONE__: 'true',
     },
     banner: {
       js: `// rad-parser codecs (standalone) - MIT License`,

@@ -4,6 +4,11 @@
 
 ### Removed
 
+- `decompressPixelData`, `decompressJPEG`, `supportsImageDecoder`: a second JS
+  RLE decoder (wrong segment offsets, segments not interleaved) and an RGBA
+  ImageDecoder path. Use `decodePixelData` or `parseAndDecode`.
+- `JpegDecoder`: `JpegNativeCodec` with a browser fallback that returned RGBA;
+  `rad-parser/codecs` now exports `JpegNativeCodec`.
 - `WebGpuDecoder`, `WebGlDecoder`, `BrowserImageCodec`, `AutoDetectCodec` and
   `JpegLosslessNativeDecoder`: never registered, and wrong if they were. The
   GPU "decoders" returned the compressed bytes, `BrowserImageCodec.encode` a

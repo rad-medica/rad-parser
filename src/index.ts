@@ -8,7 +8,6 @@
  */
 
 /** Compression helpers exposed by the package. */
-export { decompressJPEG, decompressPixelData, supportsImageDecoder } from './utils/compression';
 /** Dictionary and tag utilities */
 export { dicomDictionary, getTagName, isPrivateTag } from './utils/dictionary';
 export { DicomParseError, createParseError } from './core/errors';

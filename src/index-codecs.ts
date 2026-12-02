@@ -6,7 +6,7 @@
  */
 
 export { Htj2kDecoder } from './codecs/htj2k';
-export { JpegDecoder } from './codecs/jpeg';
+export { JpegNativeCodec } from './codecs/jpegNative';
 export { Jpeg2000Decoder } from './codecs/jpeg2000';
 export { JpegLosslessDecoder } from './codecs/jpegLossless';
 export { JpegLsDecoder } from './codecs/jpegls';

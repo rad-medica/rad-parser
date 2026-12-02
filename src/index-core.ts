@@ -6,7 +6,6 @@
  */
 
 // Global Compression Utils
-export { decompressJPEG, decompressPixelData, supportsImageDecoder } from './utils/compression';
 
 // Dictionary (Optional but usually part of core)
 export { dicomDictionary, getTagName, isPrivateTag } from './utils/dictionary';

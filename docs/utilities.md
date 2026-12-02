@@ -106,32 +106,17 @@ fs.writeFileSync("output.png", buffer);
 
 ---
 
-## Compression Utilities
+## Pixel Data Decoding
 
-### decompressPixelData(data, transferSyntax, options)
+### decodePixelData(transferSyntax, fragments, options?)
 
-Decompress pixel data using appropriate codec.
-
-```typescript
-import { decompressPixelData } from "rad-parser";
-
-const decompressed = await decompressPixelData(
-    compressedData,
-    "1.2.840.10008.1.2.4.90", // JPEG 2000
-    { rows: 512, columns: 512 }
-);
-```
-
-### supportsImageDecoder()
-
-Check if browser supports ImageDecoder API.
+Decodes compressed Pixel Data fragments with the codec registered for the
+Transfer Syntax. To parse and decode a whole file, use `parseAndDecode`.
 
 ```typescript
-import { supportsImageDecoder } from "rad-parser";
+import { decodePixelData } from "rad-parser";
 
-if (supportsImageDecoder()) {
-    // Use browser's native decoder
-}
+const pixels = await decodePixelData("1.2.840.10008.1.2.4.90", fragments);
 ```
 
 ---
