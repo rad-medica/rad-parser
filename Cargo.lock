@@ -72,7 +72,7 @@ dependencies = [
 [[package]]
 name = "jp2krs-core"
 version = "0.1.0"
-source = "git+https://github.com/rad-medica/jpegexp-rs?rev=d0d4d928c8fa39c1bd8d3cb13c40e0c2c68a0ef1#d0d4d928c8fa39c1bd8d3cb13c40e0c2c68a0ef1"
+source = "git+https://github.com/rad-medica/jpegexp-rs?rev=4296c450dc42f3db63382602f46777b1ee494306#4296c450dc42f3db63382602f46777b1ee494306"
 dependencies = [
  "rayon",
 ]
@@ -80,15 +80,12 @@ dependencies = [
 [[package]]
 name = "jpegexp-common"
 version = "0.1.0"
-source = "git+https://github.com/rad-medica/jpegexp-rs?rev=d0d4d928c8fa39c1bd8d3cb13c40e0c2c68a0ef1#d0d4d928c8fa39c1bd8d3cb13c40e0c2c68a0ef1"
-dependencies = [
- "thiserror",
-]
+source = "git+https://github.com/rad-medica/jpegexp-rs?rev=4296c450dc42f3db63382602f46777b1ee494306#4296c450dc42f3db63382602f46777b1ee494306"
 
 [[package]]
 name = "jpegexp-jpeg1"
 version = "0.1.0"
-source = "git+https://github.com/rad-medica/jpegexp-rs?rev=d0d4d928c8fa39c1bd8d3cb13c40e0c2c68a0ef1#d0d4d928c8fa39c1bd8d3cb13c40e0c2c68a0ef1"
+source = "git+https://github.com/rad-medica/jpegexp-rs?rev=4296c450dc42f3db63382602f46777b1ee494306#4296c450dc42f3db63382602f46777b1ee494306"
 dependencies = [
  "jpegexp-common",
 ]
@@ -96,7 +93,7 @@ dependencies = [
 [[package]]
 name = "jpegexp-jpegls"
 version = "0.1.0"
-source = "git+https://github.com/rad-medica/jpegexp-rs?rev=d0d4d928c8fa39c1bd8d3cb13c40e0c2c68a0ef1#d0d4d928c8fa39c1bd8d3cb13c40e0c2c68a0ef1"
+source = "git+https://github.com/rad-medica/jpegexp-rs?rev=4296c450dc42f3db63382602f46777b1ee494306#4296c450dc42f3db63382602f46777b1ee494306"
 dependencies = [
  "jpegexp-common",
 ]
@@ -104,7 +101,7 @@ dependencies = [
 [[package]]
 name = "jpegexp-rs"
 version = "0.1.0"
-source = "git+https://github.com/rad-medica/jpegexp-rs?rev=d0d4d928c8fa39c1bd8d3cb13c40e0c2c68a0ef1#d0d4d928c8fa39c1bd8d3cb13c40e0c2c68a0ef1"
+source = "git+https://github.com/rad-medica/jpegexp-rs?rev=4296c450dc42f3db63382602f46777b1ee494306#4296c450dc42f3db63382602f46777b1ee494306"
 dependencies = [
  "jp2krs-core",
  "jpegexp-common",
@@ -212,26 +209,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
-]
-
-[[package]]
-name = "thiserror"
-version = "2.0.21"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
-dependencies = [
- "thiserror-impl",
-]
-
-[[package]]
-name = "thiserror-impl"
-version = "2.0.21"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn",
 ]
 
 [[package]]

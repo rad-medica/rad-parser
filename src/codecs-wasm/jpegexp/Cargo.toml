@@ -11,4 +11,4 @@ crate-type = ["cdylib"]
 
 [dependencies]
 wasm-bindgen = "0.2"
-jpegexp-rs = { git = "https://github.com/rad-medica/jpegexp-rs", rev = "d0d4d928c8fa39c1bd8d3cb13c40e0c2c68a0ef1", default-features = false }
+jpegexp-rs = { git = "https://github.com/rad-medica/jpegexp-rs", rev = "4296c450dc42f3db63382602f46777b1ee494306", default-features = false }
