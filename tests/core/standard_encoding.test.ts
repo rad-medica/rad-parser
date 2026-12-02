@@ -354,3 +354,21 @@ describe('transcode keeps the modality values', () => {
     ]).toEqual([8, 8, 7]);
   });
 });
+
+describe('every transfer syntax of one image decodes to the same pixels', () => {
+  const pixels = async (name: string) => {
+    const v = (await parseAndDecode(load(name))).dict.x7fe00010!.Value as Uint8Array;
+    return Array.from(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
+  };
+  for (const group of [
+    ['MR16_ELE.dcm', 'MR16_ILE.dcm', 'MR16_EBE.dcm'],
+    ['CT16S_DEFL.dcm', 'CT16S_RLE.dcm'],
+    ['CT12_J2KR.dcm', 'CT12_JPLL.dcm', 'CT12_JLSL.dcm'],
+  ]) {
+    it(group.join(' = '), async () => {
+      const [first, ...rest] = await Promise.all(group.map(pixels));
+      expect(first!.length).toBe(128 * 128 * 2);
+      for (const other of rest) expect(other).toEqual(first);
+    });
+  }
+});
