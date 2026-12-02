@@ -11,6 +11,19 @@
 
 ### Fixed
 
+- `parseAndDecode` dropped the decoded Pixel Data when the result was written:
+  the element stayed marked encapsulated, and the writer found no fragments.
+  It also gave the decoders no Rows / Columns, so RLE sized its output for
+  512 x 512 (524288 bytes for a 128 x 128 16-bit image).
+- The ESM package did not load in Node (`import 'rad-parser'`), and the
+  CommonJS one could not load the JPEG Lossless, JPEG-LS and JPEG 2000 codecs:
+  relative imports had no `.js` extension. The post-build step adds it.
+- `transcode` of signed images (most CT) shifted the stored values to unsigned
+  without moving Rescale Intercept: -1000 HU came back as 31768 after a
+  JPEG-LS, JPEG 2000 or RLE round trip. To JPEG Baseline, a 16-bit image was
+  cut to 8 bits by Bits Allocated (12-bit data came out near black) and the
+  header still said 16 bits; now the top 8 stored bits, an 8-bit header and a
+  matching Rescale Slope.
 - **Deflated Explicit VR Little Endian (1.2.840.10008.1.2.1.99)** and JPIP
   Referenced Deflate: the Data Set is inflated (PS3.5 A.5) with a bundled,
   synchronous RFC 1951 decoder in every runtime; before, only the File Meta
@@ -71,6 +84,10 @@
 
 ### Changed
 
+- One CLI (`src/cli.ts`, `bin/rad-parser.js`): `dump`, `get`, `anonymize`,
+  `transcode` and `image`. `bin/rad.ts`, which `docs/CLI.md` described but no
+  command ran, is merged into it; `convert` and `extract-image` are
+  `transcode` and `image`.
 - Full parse is ~2–3x faster than 2.0.0 on the synthetic corpus (no
   per-call copy of the input, no pixel copies by default, one dictionary per
   data set).

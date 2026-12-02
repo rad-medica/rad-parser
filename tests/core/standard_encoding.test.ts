@@ -6,9 +6,19 @@
 import { readFileSync } from 'fs';
 import * as zlib from 'zlib';
 import { describe, expect, it } from 'vitest';
-import { inflateDicom, parse, parseDate, parseDateTime, parseTime, write } from '../../src/index';
+import {
+  inflateDicom,
+  parse,
+  parseAndDecode,
+  parseDate,
+  parseDateTime,
+  parseTime,
+  write,
+} from '../../src/index';
 import type { DicomDataSet, ShallowDicomDataSet, SequenceItem } from '../../src/core/types';
 import { inflateRaw } from '../../src/utils/inflate';
+import { transcode } from '../../src/utils/transcode';
+import '../../src/codecs/auto-register';
 import { fixture } from '../helpers/fixtures';
 
 const load = (name: string) => new Uint8Array(readFileSync(fixture(name)));
@@ -285,5 +295,62 @@ describe('Explicit VR Big Endian', () => {
     const again = full(out);
     expect(again.dict['x7fe00010']!.Value).toEqual(be.dict['x7fe00010']!.Value);
     expect(again.uint16('x00280100')).toBe(16);
+  });
+});
+
+describe('parseAndDecode', () => {
+  it('decodes RLE to the image size and writes it back as native Pixel Data', async () => {
+    const ds = await parseAndDecode(load('CT16S_RLE.dcm'));
+    const px = ds.dict.x7fe00010!;
+    const size =
+      ds.uint16('x00280010')! *
+      ds.uint16('x00280011')! *
+      (ds.uint16('x00280100')! / 8) *
+      Number(ds.string('x00280008') || 1);
+    // Without Rows / Columns the RLE decoder sized its output for 512 x 512.
+    expect((px.Value as Uint8Array).byteLength).toBe(size);
+    expect(px.isEncapsulated).toBe(false);
+    // Native now: an encapsulated write found no fragments and dropped the pixels.
+    const back = full(write(ds, { transferSyntax: '1.2.840.10008.1.2.1' }));
+    expect(Array.from(back.dict.x7fe00010!.Value as Uint8Array)).toEqual(
+      Array.from(px.Value as Uint8Array)
+    );
+  });
+});
+
+describe('transcode keeps the modality values', () => {
+  /** Stored values through Rescale Slope / Intercept, as a viewer shows them (HU for CT). */
+  const modality = (ds: DicomDataSet) => {
+    const v = ds.dict.x7fe00010!.Value as Uint8Array;
+    const view =
+      ds.uint16('x00280100') === 8
+        ? new Uint8Array(v.buffer, v.byteOffset, v.byteLength)
+        : ds.uint16('x00280103')
+          ? new Int16Array(v.buffer, v.byteOffset, v.byteLength / 2)
+          : new Uint16Array(v.buffer, v.byteOffset, v.byteLength / 2);
+    const [slope, intercept] = [ds.floatString('x00281053') ?? 1, ds.floatString('x00281052') ?? 0];
+    return Array.from(view, x => x * slope + intercept);
+  };
+
+  it('signed CT to JPEG-LS: same HU (the shift to unsigned moves Rescale Intercept)', async () => {
+    const source = await parseAndDecode(load('CT16S_RLE.dcm'));
+    const before = modality(source);
+    const encoded = await transcode(full(load('CT16S_RLE.dcm')), {
+      targetTransferSyntax: '1.2.840.10008.1.2.4.80',
+    });
+    const back = await parseAndDecode(write(encoded, { transferSyntax: '1.2.840.10008.1.2.4.80' }));
+    // Before: -1000 HU came back as 31768.
+    expect(modality(back)).toEqual(before);
+  });
+
+  it('16-bit to JPEG Baseline says 8 bits in the header', async () => {
+    const encoded = await transcode(full(load('MR16_ELE.dcm')), {
+      targetTransferSyntax: '1.2.840.10008.1.2.4.50',
+    });
+    expect([
+      encoded.uint16('x00280100'),
+      encoded.uint16('x00280101'),
+      encoded.uint16('x00280102'),
+    ]).toEqual([8, 8, 7]);
   });
 });

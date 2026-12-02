@@ -722,8 +722,11 @@ export async function parseAndDecode(
 
     if (decoder) {
       const fragments = pixelDataElement.Value as Uint8Array[];
+      // Image size too: a codec that has to size its output (RLE) otherwise falls back to a default.
       const decodeOptions = {
         transferSyntax,
+        rows: dataset.uint16('x00280010'),
+        columns: dataset.uint16('x00280011'),
         samplesPerPixel: dataset.uint16('x00280002') || 1,
         bitsAllocated: dataset.uint16('x00280100') || 8,
       };
@@ -733,6 +736,9 @@ export async function parseAndDecode(
       // Replace the pixel data value with the decoded buffer
       pixelDataElement.Value = decodedPixels;
       pixelDataElement.vr = 'OW'; // Uncompressed is typically OW
+      // Native now: written with a defined length, not as fragments (an encapsulated write found no fragments
+      // and dropped the pixels).
+      pixelDataElement.isEncapsulated = false;
     }
   }
 

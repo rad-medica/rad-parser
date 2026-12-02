@@ -77,9 +77,6 @@ export async function transcode(
   const bits = dataset.uint16('x00280100') || 8;
   const bitsStored = dataset.uint16('x00280101') || bits;
   const pixelRepresentation = dataset.uint16('x00280103') || 0;
-  console.log(
-    `[DEBUG] Transcode: Bits=${bits}, Stored=${bitsStored}, Rep=${pixelRepresentation}, Rows=${rows}, Cols=${columns}`
-  );
   const frames = dataset.intString?.('x00280008') || 1; // "number" handles string/int conversion safely
 
   // Decode all frames
@@ -166,15 +163,7 @@ export async function transcode(
       const dst = new Uint16Array(src.length);
       // Shift by 2^(BitsStored-1)
       const shift = 1 << (bitsStored - 1);
-      let minVal = 32767;
-      let maxVal = -32768;
-      for (let i = 0; i < src.length; i++) {
-        const val = src[i]!;
-        if (val < minVal) minVal = val;
-        if (val > maxVal) maxVal = val;
-        dst[i] = val + shift;
-      }
-      console.log(`[DEBUG] Signed Shift: Min=${minVal}, Max=${maxVal}, Shift=${shift}`);
+      for (let i = 0; i < src.length; i++) dst[i] = src[i]! + shift;
       frameToEncode = new Uint8Array(dst.buffer);
       // We successfully converted to unsigned
     }
@@ -189,8 +178,8 @@ export async function transcode(
         frameToEncode.byteLength / 2
       );
       const dst = new Uint8Array(src.length);
-      // Simple linear scaling: val >> (bits - 8)
-      const shift = bits - 8;
+      // Keep the top 8 stored bits: Rescale Slope grows by the same factor below.
+      const shift = Math.max(0, bitsStored - 8);
       for (let i = 0; i < src.length; i++) {
         dst[i] = src[i]! >> shift;
       }
@@ -216,10 +205,27 @@ export async function transcode(
   if (!dataset.dict['x00020010']) dataset.dict['x00020010'] = { vr: 'UI', Value: [] };
   dataset.dict['x00020010'].Value = [options.targetTransferSyntax];
 
-  // Update Pixel Representation to 0 (Unsigned) if we shifted
+  // The stored values changed; the modality values (Rescale Slope / Intercept, e.g. HU) must not.
+  const setUS = (tag: string, v: number) => (dataset.dict[tag] = { vr: 'US', Value: [v] });
+  const setDS = (tag: string, v: number) =>
+    (dataset.dict[tag] = { vr: 'DS', Value: [String(Number(v.toPrecision(12)))] });
+  let slope = dataset.floatString('x00281053') ?? 1;
+  let intercept = dataset.floatString('x00281052') ?? 0;
   if (pixelRepresentation === 1 && bits > 8) {
-    if (!dataset.dict['x00280103']) dataset.dict['x00280103'] = { vr: 'US', Value: [0] };
-    else dataset.dict['x00280103'].Value = [0];
+    // Signed values were shifted up by 2^(BitsStored-1) to unsigned.
+    setUS('x00280103', 0);
+    intercept -= (1 << (bitsStored - 1)) * slope;
+  }
+  if (isJpegBaseline && bits > 8) {
+    // Down to 8 bits: the top 8 stored bits were kept.
+    slope *= 2 ** Math.max(0, bitsStored - 8);
+    setUS('x00280100', 8);
+    setUS('x00280101', 8);
+    setUS('x00280102', 7);
+  }
+  if ((pixelRepresentation === 1 || isJpegBaseline) && bits > 8) {
+    setDS('x00281053', slope);
+    setDS('x00281052', intercept);
   }
 
   const isTargetNative = [
