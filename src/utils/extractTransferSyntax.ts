@@ -80,12 +80,6 @@ function findTransferSyntaxInRawDicom(byteArray: Uint8Array): string | null {
     if (group === 0x0002 && element === 0x0010) {
       // Found Transfer Syntax UID
       // VR is at +4, +5
-      const vrCode = (byteArray[i + 4]! << 8) | byteArray[i + 5]!; // Big Endian representation for readable hex?
-      // Actually standard LE char codes: byteArray[4] is 1st char, byteArray[5] is 2nd.
-      // Let's use combined 16-bit for fast lookup.
-      // 'OB' -> O=0x4f, B=0x42. Little endian in file: 0x4f, 0x42.
-      // As Uint16 LE: 0x424f. But simpler to just read bytes.
-
       const vr0 = byteArray[i + 4]!;
       const vr1 = byteArray[i + 5]!;
       const vrCodeBE = (vr0 << 8) | vr1;

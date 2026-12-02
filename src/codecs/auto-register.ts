@@ -34,11 +34,3 @@ registry.registerDynamic('1.2.840.10008.1.2.4.100', () => import('./video'));
 registry.registerDynamic('1.2.840.10008.1.2.4.101', () => import('./video'));
 registry.registerDynamic('1.2.840.10008.1.2.4.102', () => import('./video'));
 registry.registerDynamic('1.2.840.10008.1.2.4.103', () => import('./video'));
-
-// High-priority WebGPU and WebGL fallbacks can also be registered,
-// though they often claim to support many syntaxes and are chosen by priority.
-// For simplicity, we can rely on them being registered statically if needed,
-// as they are more like "renderers" than specific format codecs.
-// Example:
-// registry.register(new WebGpuDecoder());
-// registry.register(new WebGlDecoder());

@@ -4,7 +4,6 @@
  */
 
 import { registry } from './registry';
-import { DicomDataSet } from './types';
 /**
  * Decodes a compressed pixel data buffer using the rad-parser codec registry.
  *

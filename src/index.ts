@@ -68,17 +68,12 @@ export { detectVR, detectVRForPrivateTag, requiresExplicitLength } from './utils
 // Codecs & Plugins
 export { registry, type PixelDataCodec, type FunctionalCodecConfig } from './core/registry';
 export { RleCodec } from './codecs/rle';
-export { BrowserImageCodec } from './codecs/browser';
-export { WebGpuDecoder } from './codecs/webgpu';
-export { WebGlDecoder } from './codecs/webgl';
 export { Jpeg2000Decoder } from './codecs/jpeg2000';
 export { JpegLsDecoder } from './codecs/jpegls';
 export { JpegLosslessDecoder } from './codecs/jpegLossless';
 export { VideoDecoder } from './codecs/video';
 export { NodePngEncoder, encodePNG } from './codecs/png';
-export { JpegLosslessNativeDecoder } from './codecs/jpegLosslessNative';
 export { JpegNativeCodec } from './codecs/jpegNative';
-export { AutoDetectCodec } from './codecs/autodetect';
 
 // New helper functions
 export { decodePixelData, encodePixelData } from './core/codec-helpers';

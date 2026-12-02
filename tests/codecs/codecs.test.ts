@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  BrowserImageCodec,
   Jpeg2000Decoder,
   JpegLosslessDecoder,
   JpegLsDecoder,
@@ -12,21 +11,14 @@ import {
 describe('Codec Registry and Plugins', () => {
   it('should register and prioritize codecs', async () => {
     const rle = new RleCodec();
-    const browser = new BrowserImageCodec();
 
     // Manual Registry for isolation
     const testRegistry = new (registry.constructor as any)();
     testRegistry.register(rle); // 10
-    testRegistry.register(browser); // 50
 
     // 1.2.840.10008.1.2.5 is RLE (Supported by RLE Plugin)
     const d1 = await testRegistry.getDecoder('1.2.840.10008.1.2.5');
     expect(d1?.name).toBe('rle-wasm');
-
-    // 1.2.840.10008.1.2.4.50 is JPEG (Supported by Browser and Video??)
-    // Browser supports it.
-    // In Node, Browser plugin isSupported() = false.
-    // So unless we mock window, it won't be returned.
   });
 
   it('should retrieve encoders', async () => {

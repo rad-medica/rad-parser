@@ -4,6 +4,11 @@
 
 ### Removed
 
+- `WebGpuDecoder`, `WebGlDecoder`, `BrowserImageCodec`, `AutoDetectCodec` and
+  `JpegLosslessNativeDecoder`: never registered, and wrong if they were. The
+  GPU "decoders" returned the compressed bytes, `BrowserImageCodec.encode` a
+  black JPEG, the native lossless decoder always threw. The WASM codecs cover
+  every one of those syntaxes.
 - `isUIDTag` and `resetWasmMemory` (a no-op): no caller.
 - Dev dependencies `@cornerstonejs/codec-charls`, `-libjpeg-turbo-8bit`, `-openjpeg`
   (C++ built to WASM) and their smoke test, which only checked that the packages

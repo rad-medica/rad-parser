@@ -36,7 +36,6 @@ export async function dicomToImage(
   const rows = dataset.uint16('x00280010') || 0;
   const columns = dataset.uint16('x00280011') || 0;
   const samples = dataset.uint16('x00280002') || 1;
-  const bitsAllocated = dataset.uint16('x00280100') || 8;
 
   const frameSize = rows * columns; // Pixels per frame
   // Note: samples=3 (RGB) means frameSize * 3 values usually, but strict "pixels" is rows*cols.

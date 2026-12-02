@@ -61,8 +61,7 @@ registry.register(
 
 ## 3) Browser vs Node
 
-- **Browser**: `BrowserImageCodec` can handle JPEG Baseline via `ImageDecoder` when available; otherwise, inject your
-  own via adapters/functional.
+- **Browser**: the WASM codecs work as in Node; inject your own (e.g. on `ImageDecoder`) via adapters/functional.
 - **Node**: Use WASM/native bindings. Guard with `isSupported` to avoid selecting a browser-only codec in Node.
 
 Example guard:

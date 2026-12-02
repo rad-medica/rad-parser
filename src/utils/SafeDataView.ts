@@ -291,7 +291,6 @@ function getDecoder(characterSet: string): TextDecoder {
     decoder = new TextDecoder(label);
   } catch {
     // Fallback if environment doesn't support the encoding
-    // eslint-disable-next-line no-console
     console.warn(`TextDecoder encoding '${label}' not supported, falling back to UTF-8`);
     decoder = new TextDecoder('utf-8');
   }
