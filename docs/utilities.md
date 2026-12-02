@@ -3,7 +3,7 @@
 ## TL;DR
 
 - Reference for helper functions exported by `rad-parser`.
-- Pixel: `extractRescaledPixelData` (slope/intercept, Float32Array), `transcode`.
+- Pixel: `extractRescaledPixelData` (slope/intercept, Float32Array), `transcode`, `dicomToImage`.
 - Also: tags, dictionary, value parsing, VR detection, `SafeDataView`, transfer syntax.
 
 ## Pixel Data Utilities
@@ -79,6 +79,30 @@ const j2kDataset = await transcode(dataset, {
 - Re-encodes using registered Wasm codecs.
 - Updates `TransferSyntaxUID` and `PixelData` tags.
 - Handles fragmentation for encapsulated data.
+
+---
+
+### dicomToImage(options)
+
+Convert a DICOM frame to a standard image buffer (PNG/JPEG).
+
+```typescript
+import { dicomToImage } from "rad-parser";
+
+const buffer = await dicomToImage({
+    dataset: dataset,
+    frame: 0, // (Optional) Frame index, default 0
+    format: "png", // "png" | "jpeg"
+});
+
+fs.writeFileSync("output.png", buffer);
+```
+
+**Features:**
+
+- Extracts frame from multi-frame datasets.
+- Decodes compressed pixel data.
+- Renders to 8-bit RGB/Grayscale image buffer.
 
 ---
 
