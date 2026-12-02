@@ -5,17 +5,46 @@ use wasm_bindgen::prelude::*;
 
 /// Decodes one RLE frame to `width * height * samples` samples of `bytes` bytes each.
 #[wasm_bindgen]
-pub fn decode_rle(input: &[u8], width: u32, height: u32, samples: u32, bytes: u32) -> Result<Vec<u8>, JsValue> {
-    decode(input, (width * height) as usize, samples as usize, bytes as usize).map_err(JsValue::from_str)
+pub fn decode_rle(
+    input: &[u8],
+    width: u32,
+    height: u32,
+    samples: u32,
+    bytes: u32,
+) -> Result<Vec<u8>, JsValue> {
+    decode(
+        input,
+        (width * height) as usize,
+        samples as usize,
+        bytes as usize,
+    )
+    .map_err(JsValue::from_str)
 }
 
 /// Encodes one frame of interleaved little-endian samples.
 #[wasm_bindgen]
-pub fn encode_rle(input: &[u8], width: u32, height: u32, samples: u32, bytes: u32) -> Result<Vec<u8>, JsValue> {
-    encode(input, (width * height) as usize, samples as usize, bytes as usize).map_err(JsValue::from_str)
+pub fn encode_rle(
+    input: &[u8],
+    width: u32,
+    height: u32,
+    samples: u32,
+    bytes: u32,
+) -> Result<Vec<u8>, JsValue> {
+    encode(
+        input,
+        (width * height) as usize,
+        samples as usize,
+        bytes as usize,
+    )
+    .map_err(JsValue::from_str)
 }
 
-fn decode(input: &[u8], pixels: usize, samples: usize, bytes: usize) -> Result<Vec<u8>, &'static str> {
+fn decode(
+    input: &[u8],
+    pixels: usize,
+    samples: usize,
+    bytes: usize,
+) -> Result<Vec<u8>, &'static str> {
     let segments = samples * bytes;
     if input.len() < 64 {
         return Err("RLE frame shorter than its header");
@@ -29,7 +58,11 @@ fn decode(input: &[u8], pixels: usize, samples: usize, bytes: usize) -> Result<V
     let mut segment = vec![0u8; pixels];
     for s in 0..segments {
         let start = word(1 + s);
-        let end = if s + 1 < segments { word(2 + s) } else { input.len() };
+        let end = if s + 1 < segments {
+            word(2 + s)
+        } else {
+            input.len()
+        };
         if start < 64 || start > end || end > input.len() {
             return Err("RLE segment offset out of range");
         }
@@ -44,7 +77,12 @@ fn decode(input: &[u8], pixels: usize, samples: usize, bytes: usize) -> Result<V
     Ok(out)
 }
 
-fn encode(input: &[u8], pixels: usize, samples: usize, bytes: usize) -> Result<Vec<u8>, &'static str> {
+fn encode(
+    input: &[u8],
+    pixels: usize,
+    samples: usize,
+    bytes: usize,
+) -> Result<Vec<u8>, &'static str> {
     let segments = samples * bytes;
     if segments == 0 || segments > 15 {
         return Err("RLE holds at most 15 segments");
@@ -103,7 +141,10 @@ fn pack(data: &[u8], out: &mut Vec<u8>) {
             continue;
         }
         let start = i;
-        while i < data.len() && i - start < 128 && !(i + 2 < data.len() && data[i] == data[i + 1] && data[i] == data[i + 2]) {
+        while i < data.len()
+            && i - start < 128
+            && !(i + 2 < data.len() && data[i] == data[i + 1] && data[i] == data[i + 2])
+        {
             i += 1;
         }
         out.push((i - start - 1) as u8);
@@ -119,10 +160,15 @@ mod tests {
     fn round_trips_every_layout() {
         let pixels = 300;
         for (samples, bytes) in [(1, 1), (3, 1), (1, 2), (3, 2), (1, 4)] {
-            let input: Vec<u8> =
-                (0..pixels * samples * bytes).map(|i| if i % 97 < 40 { 7 } else { (i * 31 % 251) as u8 }).collect();
+            let input: Vec<u8> = (0..pixels * samples * bytes)
+                .map(|i| if i % 97 < 40 { 7 } else { (i * 31 % 251) as u8 })
+                .collect();
             let encoded = encode(&input, pixels, samples, bytes).unwrap();
-            assert_eq!(decode(&encoded, pixels, samples, bytes).unwrap(), input, "{samples}x{bytes}");
+            assert_eq!(
+                decode(&encoded, pixels, samples, bytes).unwrap(),
+                input,
+                "{samples}x{bytes}"
+            );
         }
     }
 

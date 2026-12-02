@@ -50,6 +50,8 @@ export class RleCodec implements PixelDataCodec {
     samples: number,
     bits: number
   ): Promise<Uint8Array[]> {
-    return [await this.wasmCodecs.encodeRle(pixelData, width, height, samples, Math.ceil(bits / 8))];
+    return [
+      await this.wasmCodecs.encodeRle(pixelData, width, height, samples, Math.ceil(bits / 8)),
+    ];
   }
 }
