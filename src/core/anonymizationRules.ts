@@ -65,8 +65,3 @@ export function getProfileRule(tag: string): AnonymizationRule | undefined {
   }
   return undefined;
 }
-
-// Helper: Check if a tag is a UID tag that needs replacement
-export function isUIDTag(tag: string): boolean {
-  return getProfileRule(tag)?.action === 'U';
-}

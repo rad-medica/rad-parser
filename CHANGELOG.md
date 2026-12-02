@@ -4,6 +4,10 @@
 
 ### Removed
 
+- `dicomToImage` (`src/utils/dicomToImage.ts`): never exported from the
+  package (the docs showed it as an import from `rad-parser`, with a signature
+  it did not have), and it decoded every frame to render one. `isUIDTag` and
+  `resetWasmMemory` (a no-op), unused.
 - Dev dependencies `@cornerstonejs/codec-charls`, `-libjpeg-turbo-8bit`, `-openjpeg`
   (C++ built to WASM) and their smoke test, which only checked that the packages
   import; registry wiring stays covered by `tests/integration/codec_external.test.ts`.

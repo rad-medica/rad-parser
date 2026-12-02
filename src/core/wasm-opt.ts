@@ -21,12 +21,6 @@ export async function initCoreWasm(): Promise<void> {
   }
 }
 
-export function resetWasmMemory(): void {
-  // wasm-bindgen manages memory. No manual reset needed usually.
-  // If we wanted to "reset", we'd need to re-instantiate, which is expensive.
-  // We assume bindgen frees temporary memory.
-}
-
 export function parseDSWasm(input: Uint8Array): Float64Array | null {
   if (!isWasmInitialized) return null;
   try {
