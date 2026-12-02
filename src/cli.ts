@@ -1,6 +1,5 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { fileURLToPath } from 'url';
 import {
   JpegNativeCodec,
   NodePngEncoder,
@@ -98,7 +97,7 @@ export async function run(args = process.argv.slice(2)): Promise<void> {
       const format = option(args, 'format') ?? 'explicit';
       const target = FORMATS[format] ?? format;
       let out: DicomDataSet;
-      if (Object.values(FORMATS).slice(0, 3).includes(target)) {
+      if (target === FORMATS.native || target === FORMATS.explicit) {
         // To an uncompressed syntax: decode the Pixel Data, the writer re-encodes the elements.
         out = await parseAndDecode(new Uint8Array(fs.readFileSync(input)));
       } else {
@@ -147,18 +146,10 @@ function dump(dataset: DicomDataSet) {
   }
 }
 
-const fail = (err: unknown) => {
-  console.error(err instanceof Error ? err.message : err);
-  process.exit(1);
-};
-
-// Run when executed directly: ESM (import.meta.url) or the CommonJS build (require.main).
-try {
-  const url = new Function('try { return import.meta.url; } catch { return undefined; }')();
-  if (url && process.argv[1] === fileURLToPath(url)) run().catch(fail);
-} catch {
-  // CommonJS: no import.meta.
-}
-if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module) {
-  run().catch(fail);
+// Run when executed directly (`node dist/package/cjs/cli.js`, `tsx src/cli.ts`); bin/rad-parser.js calls run().
+if (/[\\/]cli\.[cm]?[jt]s$/.test(process.argv[1] ?? '')) {
+  run().catch((err: unknown) => {
+    console.error(err instanceof Error ? err.message : err);
+    process.exit(1);
+  });
 }
