@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Removed
+
+- Dev dependencies `@cornerstonejs/codec-charls`, `-libjpeg-turbo-8bit`, `-openjpeg`
+  (C++ built to WASM) and their smoke test, which only checked that the packages
+  import; registry wiring stays covered by `tests/integration/codec_external.test.ts`.
+
 ### Fixed
 
 - **Deflated Explicit VR Little Endian (1.2.840.10008.1.2.1.99)** and JPIP
