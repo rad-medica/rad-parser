@@ -108,7 +108,7 @@ export class WasmCoreLoader {
       }
 
       // Import the glue
-      const glue = await import(jsPath);
+      const glue = await import(/* @vite-ignore */ jsPath); // path is chosen at run time
       const init = glue.default;
 
       // Initialize
